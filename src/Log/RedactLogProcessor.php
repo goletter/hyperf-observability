@@ -97,30 +97,28 @@ final class RedactLogProcessor
     }
 
     /**
-     * 前后各保留 5 位，中间用 *；过短则全部打码，避免重叠暴露原文.
+     * 前后各保留 5 位，中间固定 ***；过短则全部打码，避免重叠暴露原文.
      */
     private function maskValue(mixed $value): string
     {
         if ($value === null) {
-            return '*****';
+            return '***';
         }
 
         $text = is_scalar($value)
             ? (string) $value
             : json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         if (! is_string($text) || $text === '') {
-            return '*****';
+            return '***';
         }
 
         $keep = 5;
         $len = mb_strlen($text);
         if ($len <= $keep * 2) {
-            return str_repeat('*', $len);
+            return '***';
         }
 
-        return mb_substr($text, 0, $keep)
-            . str_repeat('*', $len - $keep * 2)
-            . mb_substr($text, -$keep);
+        return mb_substr($text, 0, $keep) . '***' . mb_substr($text, -$keep);
     }
 
     /**
